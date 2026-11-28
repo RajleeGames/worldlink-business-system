@@ -26,9 +26,11 @@
             </div>
         </a>
 
+        <button type="button" class="wl-sidebar-close" data-enterprise-sidebar-close aria-label="Close navigation">×</button>
         <nav class="nav wl-nav" aria-label="Primary navigation">
+            <div class="wl-nav-section-title">Workspace</div>
             <a
-                class="wl-nav-direct {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                class="wl-nav-direct {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace != 'sms_center' %}active{% endif %}"
                 href="{% url 'dashboard' %}"
                 title="Dashboard"
             >
@@ -43,15 +45,16 @@
                 <span class="wl-nav-label-text">Dashboard</span>
             </a>
 
+            <div class="wl-nav-section-title">Operations</div>
             <div
-                class="wl-nav-group {% if 'transaction' in request.resolver_match.url_name or 'project' in request.resolver_match.url_name or 'customer' in request.resolver_match.url_name %}active-group open{% endif %}"
+                class="wl-nav-group {% if 'transaction' in request.resolver_match.url_name or request.resolver_match.url_name == 'payment_add' or 'project' in request.resolver_match.url_name or 'customer' in request.resolver_match.url_name %}active-group open{% endif %}"
                 data-nav-group="sales"
             >
                 <button
                     class="wl-nav-group-toggle"
                     type="button"
                     data-nav-group-toggle
-                    aria-expanded="{% if 'transaction' in request.resolver_match.url_name or 'project' in request.resolver_match.url_name or 'customer' in request.resolver_match.url_name %}true{% else %}false{% endif %}"
+                    aria-expanded="{% if 'transaction' in request.resolver_match.url_name or request.resolver_match.url_name == 'payment_add' or 'project' in request.resolver_match.url_name or 'customer' in request.resolver_match.url_name %}true{% else %}false{% endif %}"
                     title="Sales & Services"
                 >
                     <span class="wl-nav-icon" aria-hidden="true">
@@ -67,7 +70,7 @@
                 <div class="wl-nav-submenu">
                     <div class="wl-nav-submenu-inner">
                         <a
-                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'transaction_list' %}active{% endif %}"
+                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'transaction_list' or request.resolver_match.url_name == 'transaction_detail' or request.resolver_match.url_name == 'payment_add' or request.resolver_match.url_name == 'transaction_void' %}active{% endif %}"
                             href="{% url 'transaction_list' %}"
                         >
                             <span class="wl-nav-child-dot"></span>
@@ -75,14 +78,14 @@
                         </a>
 
                         <a
-                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'transaction_create' or request.resolver_match.url_name == 'new_transaction' %}active{% endif %}"
+                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'transaction_create' and request.GET.kind != 'service' or request.resolver_match.url_name == 'new_transaction' %}active{% endif %}"
                             href="{% url 'transaction_create' %}"
                         >
                             <span class="wl-nav-child-dot"></span>
                             <span>New Transaction</span>
                         </a>
 
-                        <a class="wl-nav-subitem" href="{% url 'transaction_create' %}?kind=service">
+                        <a class="wl-nav-subitem {% if request.resolver_match.url_name == 'transaction_create' and request.GET.kind == 'service' %}active{% endif %}" href="{% url 'transaction_create' %}?kind=service">
                             <span class="wl-nav-child-dot"></span>
                             <span>Quick Service + Materials</span>
                         </a>
@@ -106,6 +109,128 @@
                 </div>
             </div>
 
+            <div
+                class="wl-nav-group {% if 'product' in request.resolver_match.url_name or 'purchase' in request.resolver_match.url_name or 'service' in request.resolver_match.url_name %}active-group open{% endif %}"
+                data-nav-group="inventory"
+            >
+                <button
+                    class="wl-nav-group-toggle"
+                    type="button"
+                    data-nav-group-toggle
+                    aria-expanded="{% if 'product' in request.resolver_match.url_name or 'purchase' in request.resolver_match.url_name or 'service' in request.resolver_match.url_name %}true{% else %}false{% endif %}"
+                    title="Inventory"
+                >
+                    <span class="wl-nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20">
+                            <path d="M3 6.5 10 3l7 3.5v8L10 18l-7-3.5z"/>
+                            <path d="m3 6.5 7 3.5 7-3.5M10 10v8"/>
+                        </svg>
+                    </span>
+                    <span class="wl-nav-label-text">Inventory</span>
+                    <span class="wl-nav-chevron" aria-hidden="true"></span>
+                </button>
+
+                <div class="wl-nav-submenu">
+                    <div class="wl-nav-submenu-inner">
+                        <a
+                            class="wl-nav-subitem {% if 'product' in request.resolver_match.url_name %}active{% endif %}"
+                            href="{% url 'products' %}"
+                        >
+                            <span class="wl-nav-child-dot"></span>
+                            <span>Products & Stock</span>
+                        </a>
+
+                        {% if request.user.is_company_admin %}
+                            <a
+                                class="wl-nav-subitem {% if 'purchase' in request.resolver_match.url_name %}active{% endif %}"
+                                href="{% url 'purchases' %}"
+                            >
+                                <span class="wl-nav-child-dot"></span>
+                                <span>Purchases</span>
+                            </a>
+                        {% endif %}
+
+                        <a
+                            class="wl-nav-subitem {% if 'service' in request.resolver_match.url_name %}active{% endif %}"
+                            href="{% url 'services' %}"
+                        >
+                            <span class="wl-nav-child-dot"></span>
+                            <span>Saved Services</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wl-nav-section-title">Accounting</div>
+            <div
+                class="wl-nav-group {% if 'money_account' in request.resolver_match.url_name or request.resolver_match.url_name == 'ledger' or 'expense' in request.resolver_match.url_name or 'debt' in request.resolver_match.url_name or request.resolver_match.url_name == 'day_close' %}active-group open{% endif %}"
+                data-nav-group="finance"
+            >
+                <button
+                    class="wl-nav-group-toggle"
+                    type="button"
+                    data-nav-group-toggle
+                    aria-expanded="{% if 'money_account' in request.resolver_match.url_name or request.resolver_match.url_name == 'ledger' or 'expense' in request.resolver_match.url_name or 'debt' in request.resolver_match.url_name or request.resolver_match.url_name == 'day_close' %}true{% else %}false{% endif %}"
+                    title="Finance"
+                >
+                    <span class="wl-nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20">
+                            <path d="M3 17V9h3v8M8.5 17V5h3v12M14 17v-6h3v6"/>
+                            <path d="M2 17.5h16"/>
+                        </svg>
+                    </span>
+                    <span class="wl-nav-label-text">Finance</span>
+                    <span class="wl-nav-chevron" aria-hidden="true"></span>
+                </button>
+
+                <div class="wl-nav-submenu">
+                    <div class="wl-nav-submenu-inner">
+                        {% if request.user.is_company_admin %}
+                            <a
+                                class="wl-nav-subitem {% if 'money_account' in request.resolver_match.url_name %}active{% endif %}"
+                                href="{% url 'money_accounts' %}"
+                            >
+                                <span class="wl-nav-child-dot"></span>
+                                <span>Money Accounts</span>
+                            </a>
+
+                            <a
+                                class="wl-nav-subitem {% if request.resolver_match.url_name == 'ledger' %}active{% endif %}"
+                                href="{% url 'ledger' %}"
+                            >
+                                <span class="wl-nav-child-dot"></span>
+                                <span>Money Ledger</span>
+                            </a>
+                        {% endif %}
+
+                        <a
+                            class="wl-nav-subitem {% if 'expense' in request.resolver_match.url_name %}active{% endif %}"
+                            href="{% url 'expenses' %}"
+                        >
+                            <span class="wl-nav-child-dot"></span>
+                            <span>Expenses</span>
+                        </a>
+
+                        <a
+                            class="wl-nav-subitem {% if 'debt' in request.resolver_match.url_name %}active{% endif %}"
+                            href="{% url 'debts' %}"
+                        >
+                            <span class="wl-nav-child-dot"></span>
+                            <span>Debts</span>
+                        </a>
+
+                        <a
+                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'day_close' %}active{% endif %}"
+                            href="{% url 'day_close' %}"
+                        >
+                            <span class="wl-nav-child-dot"></span>
+                            <span>Day Closing</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wl-nav-section-title">Communication</div>
             <div
                 class="wl-nav-group {% if request.resolver_match.namespace == 'sms_center' %}active-group open{% endif %}"
                 data-nav-group="sms"
@@ -176,128 +301,8 @@
                     </div>
                 </div>
             </div>
-
-            <div
-                class="wl-nav-group {% if 'product' in request.resolver_match.url_name or 'purchase' in request.resolver_match.url_name or 'service' in request.resolver_match.url_name %}active-group open{% endif %}"
-                data-nav-group="inventory"
-            >
-                <button
-                    class="wl-nav-group-toggle"
-                    type="button"
-                    data-nav-group-toggle
-                    aria-expanded="{% if 'product' in request.resolver_match.url_name or 'purchase' in request.resolver_match.url_name or 'service' in request.resolver_match.url_name %}true{% else %}false{% endif %}"
-                    title="Inventory"
-                >
-                    <span class="wl-nav-icon" aria-hidden="true">
-                        <svg viewBox="0 0 20 20">
-                            <path d="M3 6.5 10 3l7 3.5v8L10 18l-7-3.5z"/>
-                            <path d="m3 6.5 7 3.5 7-3.5M10 10v8"/>
-                        </svg>
-                    </span>
-                    <span class="wl-nav-label-text">Inventory</span>
-                    <span class="wl-nav-chevron" aria-hidden="true"></span>
-                </button>
-
-                <div class="wl-nav-submenu">
-                    <div class="wl-nav-submenu-inner">
-                        <a
-                            class="wl-nav-subitem {% if 'product' in request.resolver_match.url_name %}active{% endif %}"
-                            href="{% url 'products' %}"
-                        >
-                            <span class="wl-nav-child-dot"></span>
-                            <span>Products & Stock</span>
-                        </a>
-
-                        {% if request.user.is_company_admin %}
-                            <a
-                                class="wl-nav-subitem {% if 'purchase' in request.resolver_match.url_name %}active{% endif %}"
-                                href="{% url 'purchases' %}"
-                            >
-                                <span class="wl-nav-child-dot"></span>
-                                <span>Purchases</span>
-                            </a>
-                        {% endif %}
-
-                        <a
-                            class="wl-nav-subitem {% if 'service' in request.resolver_match.url_name %}active{% endif %}"
-                            href="{% url 'services' %}"
-                        >
-                            <span class="wl-nav-child-dot"></span>
-                            <span>Saved Services</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div
-                class="wl-nav-group {% if 'money_account' in request.resolver_match.url_name or request.resolver_match.url_name == 'ledger' or 'expense' in request.resolver_match.url_name or request.resolver_match.url_name == 'debts' or request.resolver_match.url_name == 'day_close' %}active-group open{% endif %}"
-                data-nav-group="finance"
-            >
-                <button
-                    class="wl-nav-group-toggle"
-                    type="button"
-                    data-nav-group-toggle
-                    aria-expanded="{% if 'money_account' in request.resolver_match.url_name or request.resolver_match.url_name == 'ledger' or 'expense' in request.resolver_match.url_name or request.resolver_match.url_name == 'debts' or request.resolver_match.url_name == 'day_close' %}true{% else %}false{% endif %}"
-                    title="Finance"
-                >
-                    <span class="wl-nav-icon" aria-hidden="true">
-                        <svg viewBox="0 0 20 20">
-                            <path d="M3 17V9h3v8M8.5 17V5h3v12M14 17v-6h3v6"/>
-                            <path d="M2 17.5h16"/>
-                        </svg>
-                    </span>
-                    <span class="wl-nav-label-text">Finance</span>
-                    <span class="wl-nav-chevron" aria-hidden="true"></span>
-                </button>
-
-                <div class="wl-nav-submenu">
-                    <div class="wl-nav-submenu-inner">
-                        {% if request.user.is_company_admin %}
-                            <a
-                                class="wl-nav-subitem {% if 'money_account' in request.resolver_match.url_name %}active{% endif %}"
-                                href="{% url 'money_accounts' %}"
-                            >
-                                <span class="wl-nav-child-dot"></span>
-                                <span>Money Accounts</span>
-                            </a>
-
-                            <a
-                                class="wl-nav-subitem {% if request.resolver_match.url_name == 'ledger' %}active{% endif %}"
-                                href="{% url 'ledger' %}"
-                            >
-                                <span class="wl-nav-child-dot"></span>
-                                <span>Money Ledger</span>
-                            </a>
-                        {% endif %}
-
-                        <a
-                            class="wl-nav-subitem {% if 'expense' in request.resolver_match.url_name %}active{% endif %}"
-                            href="{% url 'expenses' %}"
-                        >
-                            <span class="wl-nav-child-dot"></span>
-                            <span>Expenses</span>
-                        </a>
-
-                        <a
-                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'debts' %}active{% endif %}"
-                            href="{% url 'debts' %}"
-                        >
-                            <span class="wl-nav-child-dot"></span>
-                            <span>Debts</span>
-                        </a>
-
-                        <a
-                            class="wl-nav-subitem {% if request.resolver_match.url_name == 'day_close' %}active{% endif %}"
-                            href="{% url 'day_close' %}"
-                        >
-                            <span class="wl-nav-child-dot"></span>
-                            <span>Day Closing</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             {% if request.user.is_company_admin %}
+                <div class="wl-nav-section-title">Management</div>
                 <div
                     class="wl-nav-group {% if request.resolver_match.url_name == 'reports' or 'admin_panel' in request.resolver_match.url_name or 'company_settings' in request.resolver_match.url_name or 'user_' in request.resolver_match.url_name %}active-group open{% endif %}"
                     data-nav-group="administration"

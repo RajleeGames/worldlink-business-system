@@ -3,11 +3,12 @@
 {% block title %}Dashboard | WorldLink{% endblock %}
 {% block page_name %}Dashboard{% endblock %}
 {% block content %}
+<div class="wl-enterprise-dashboard">
 <div class="page-head dashboard-head">
     <div>
         <span class="eyebrow">Overview</span>
         <h1>Business dashboard</h1>
-        <p>Revenue, spending, profit and activity for the period you are viewing.</p>
+        <p>Revenue, expenses and business activity for your selected period.</p>
     </div>
     <div class="head-actions">
         <a href="{% url 'expense_create' %}" class="btn btn-secondary">+ Expense</a>
@@ -69,50 +70,117 @@
     </article>
 </section>
 
-{% comment %}WORLDLINK_OFFICE_INTERNAL_SALES_V2_20261015{% endcomment %}
-{% if product_sales_today %}
-<section class="wl-office-sale-section" aria-label="Office and customer product sales summary">
-  <div class="wl-stock-section-heading">
-    <div><span class="eyebrow">Products / today</span>
-      <h2>Products sold · customers &amp; office</h2>
-      <p>Customer product sales plus materials issued internally at saved selling prices.</p>
-    </div>
-    <a class="btn btn-secondary" href="{% url 'transaction_list' %}?range=today">Today's transactions</a>
-  </div>
-  <div class="kpi-grid wl-stock-kpis">
-    <article class="kpi"><div class="kpi-top"><span>Product units sold / used</span><span class="wl-stock-kpi-symbol">01</span></div>
-      <strong>{{ product_sales_today.units|floatformat:-2 }}</strong>
-      <small>{{ product_sales_today.external_units|floatformat:-2 }} customer · {{ product_sales_today.internal_units|floatformat:-2 }} office</small></article>
-    <article class="kpi"><div class="kpi-top"><span>External product sales</span><span class="wl-stock-kpi-symbol">02</span></div>
-      <strong>TZS {{ product_sales_today.external_revenue|money }}</strong><small>Products billed to customers, less allocated discounts</small></article>
-    <article class="kpi"><div class="kpi-top"><span>Internal office sales</span><span class="wl-stock-kpi-symbol">03</span></div>
-      <strong>TZS {{ product_sales_today.internal_value|money }}</strong><small>Office materials valued at product selling prices</small></article>
-    <article class="kpi"><div class="kpi-top"><span>Total product selling value</span><span class="wl-stock-kpi-symbol">04</span></div>
-      <strong>TZS {{ product_sales_today.combined_selling_value|money }}</strong><small>Customer sales + internal office transfers (not total business revenue)</small></article>
-    <article class="kpi"><div class="kpi-top"><span>Product buying cost</span><span class="wl-stock-kpi-symbol">05</span></div>
-      <strong>TZS {{ product_sales_today.combined_cost|money }}</strong><small>Combined stock cost of both types</small></article>
-    <article class="kpi"><div class="kpi-top"><span>Product margin equivalent</span><span class="wl-stock-kpi-symbol">06</span></div>
-      <strong>TZS {{ product_sales_today.combined_margin|money }}</strong><small>Customer gross profit + internal allocated markup</small></article>
-    <article class="kpi"><div class="kpi-top"><span>External product gross profit</span><span class="wl-stock-kpi-symbol">07</span></div>
-      <strong>TZS {{ product_sales_today.external_profit|money }}</strong><small>Actual customer product sales − product cost</small></article>
-    <article class="kpi"><div class="kpi-top"><span>Office material markup</span><span class="wl-stock-kpi-symbol">08</span></div>
-      <strong>TZS {{ product_sales_today.internal_markup|money }}</strong><small>Internal valuation only; not new cash profit</small></article>
-  </div>
-  {% if filter_start != product_sales_today.date or filter_end != product_sales_today.date %}
-    <section class="panel"><div class="panel-head"><div><h2>Product summary · selected period</h2><p>{{ period_label }} (dashboard date filter)</p></div></div>
-    <div class="snapshot snapshot-three">
-      <div><span>External sales</span><strong>TZS {{ product_sales_period.external_revenue|money }}</strong></div>
-      <div><span>Internal office selling value</span><strong>TZS {{ product_sales_period.internal_value|money }}</strong></div>
-      <div><span>Combined selling value</span><strong>TZS {{ product_sales_period.combined_selling_value|money }}</strong></div>
-    </div></section>
-  {% endif %}
-  <p class="wl-stock-note wl-internal-note">Internal office issues are treated like sales to your own office for stock movement and product selling-value tracking. They do <strong>not</strong> create another cash payment, increase the customer's invoice, or create additional recognized company revenue. Actual service gross profit still uses material buying costs. {% if product_sales_today.legacy_units > 0 %}Older materials were stored without a selling-price snapshot, so their internal value uses today's saved product selling price.{% endif %}</p>
-</section>
-{% endif %}
-
+<h2 class="wl-dashboard-section-label">Financial performance</h2>
 <div class="dashboard-chart-grid">
 
     
+<section class="panel chart-panel chart-panel-wide">
+        <div class="panel-head chart-panel-head">
+            <div>
+                <h2>Performance trend</h2>
+                <p>{{ trend_granularity }} revenue, gross profit and expenses · {{ period_label }}.</p>
+            </div>
+            <div class="chart-legend" aria-label="Chart legend">
+                <span><i class="legend-dot primary"></i>Revenue</span>
+                <span><i class="legend-dot gross"></i>Gross profit</span>
+                <span><i class="legend-dot expense"></i>Expenses</span>
+            </div>
+        </div>
+        <div class="chart-box chart-box-performance">
+            <canvas data-chart="trend" aria-label="Revenue, gross profit and expenses chart"></canvas>
+            <div class="chart-tooltip" data-chart-tooltip aria-hidden="true">
+                <div class="chart-tooltip-date" data-tip-date>—</div>
+                <div class="chart-tooltip-divider"></div>
+                <div class="chart-tooltip-row">
+                    <span><i class="legend-dot primary"></i>Revenue</span>
+                    <strong data-tip-revenue>TZS 0</strong>
+                </div>
+                <div class="chart-tooltip-row">
+                    <span><i class="legend-dot gross"></i>Gross profit</span>
+                    <strong data-tip-gross>TZS 0</strong>
+                </div>
+                <div class="chart-tooltip-row">
+                    <span><i class="legend-dot expense"></i>Expenses</span>
+                    <strong data-tip-expenses>TZS 0</strong>
+                </div>
+                <div class="chart-tooltip-divider"></div>
+                <div class="chart-tooltip-row chart-tooltip-net">
+                    <span>Net profit</span>
+                    <strong data-tip-net>TZS 0</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel chart-panel">
+        <div class="panel-head">
+            <div><h2>Income mix</h2><p>Which type of work generated revenue in this period.</p></div>
+        </div>
+        <div class="chart-box chart-box-small"><canvas data-chart="kind" aria-label="Income mix chart"></canvas></div>
+    </section>
+</div>
+
+<h2 class="wl-dashboard-section-label">Accounts and operations</h2>
+<div class="grid-2 dashboard-lower-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <div><h2>Money position</h2><p>Current company funds by account. This is not date-filtered.</p></div>
+            {% if request.user.is_company_admin %}<a href="{% url 'money_accounts' %}" class="text-link">Manage</a>{% endif %}
+        </div>
+        <div class="account-list">
+            {% for a in accounts %}
+            <div class="account-row">
+                <div><strong>{{ a.name }}</strong><span>{{ a.get_account_type_display }}</span></div>
+                <b>TZS {{ a.current_balance|money }}</b>
+            </div>
+            {% empty %}<div class="empty">No money accounts yet.</div>{% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><div><h2>Period snapshot</h2><p>{{ period_label }}</p></div></div>
+        <div class="snapshot snapshot-three">
+            <div><span>Revenue</span><strong>TZS {{ month_revenue|money }}</strong></div>
+            <div><span>Expenses</span><strong>TZS {{ month_expenses|money }}</strong></div>
+            <div><span>Net profit</span><strong>TZS {{ month_net|money }}</strong></div>
+        </div>
+        <div class="month-project-row"><span>Active projects now</span><strong>{{ active_projects }}</strong></div>
+        <div class="quick-links">
+            <a href="{% url 'projects' %}">View projects →</a>
+            <a href="{% url 'debts' %}">Review debts →</a>
+            <a href="{% url 'day_close' %}">Close the day →</a>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div><h2>Recent transactions</h2><p>Latest transactions inside {{ period_label }}.</p></div>
+        <a href="{% url 'transaction_list' %}" class="text-link">View all</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Transaction</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>By</th></tr></thead>
+            <tbody>
+            {% for t in recent %}
+            <tr>
+                <td><a class="cell-link" href="{% url 'transaction_detail' t.pk %}">{{ t.number }}</a><small>{{ t.created_at|date:'d M, H:i' }}</small></td>
+                <td>{{ t.customer|default:'Walk-in' }}</td>
+                <td>{{ t.get_kind_display }}</td>
+                <td class="num">TZS {{ t.total|money }}</td>
+                <td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td>
+                <td>{{ t.created_by.display_name }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="6" class="empty">No transactions in this period.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<h2 class="wl-dashboard-section-label">Inventory analysis</h2>
+{% if inventory_kpis %}
+<details class="wl-dashboard-disclosure" open>
+  <summary><span><strong>Stock valuation and availability</strong><small>Current inventory · capital, potential sales and stock alerts</small></span></summary>
 {% if inventory_kpis %}
 <section class="wl-dashboard-inventory">
 
@@ -268,109 +336,54 @@
 
 </section>
 {% endif %}
-
-    <section class="panel chart-panel chart-panel-wide">
-        <div class="panel-head chart-panel-head">
-            <div>
-                <h2>Performance trend</h2>
-                <p>{{ trend_granularity }} revenue, gross profit and expenses · {{ period_label }}.</p>
-            </div>
-            <div class="chart-legend" aria-label="Chart legend">
-                <span><i class="legend-dot primary"></i>Revenue</span>
-                <span><i class="legend-dot gross"></i>Gross profit</span>
-                <span><i class="legend-dot expense"></i>Expenses</span>
-            </div>
-        </div>
-        <div class="chart-box chart-box-performance">
-            <canvas data-chart="trend" aria-label="Revenue, gross profit and expenses chart"></canvas>
-            <div class="chart-tooltip" data-chart-tooltip aria-hidden="true">
-                <div class="chart-tooltip-date" data-tip-date>—</div>
-                <div class="chart-tooltip-divider"></div>
-                <div class="chart-tooltip-row">
-                    <span><i class="legend-dot primary"></i>Revenue</span>
-                    <strong data-tip-revenue>TZS 0</strong>
-                </div>
-                <div class="chart-tooltip-row">
-                    <span><i class="legend-dot gross"></i>Gross profit</span>
-                    <strong data-tip-gross>TZS 0</strong>
-                </div>
-                <div class="chart-tooltip-row">
-                    <span><i class="legend-dot expense"></i>Expenses</span>
-                    <strong data-tip-expenses>TZS 0</strong>
-                </div>
-                <div class="chart-tooltip-divider"></div>
-                <div class="chart-tooltip-row chart-tooltip-net">
-                    <span>Net profit</span>
-                    <strong data-tip-net>TZS 0</strong>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="panel chart-panel">
-        <div class="panel-head">
-            <div><h2>Income mix</h2><p>Which type of work generated revenue in this period.</p></div>
-        </div>
-        <div class="chart-box chart-box-small"><canvas data-chart="kind" aria-label="Income mix chart"></canvas></div>
-    </section>
-</div>
-
-<div class="grid-2 dashboard-lower-grid">
-    <section class="panel">
-        <div class="panel-head">
-            <div><h2>Money position</h2><p>Current company funds by account. This is not date-filtered.</p></div>
-            {% if request.user.is_company_admin %}<a href="{% url 'money_accounts' %}" class="text-link">Manage</a>{% endif %}
-        </div>
-        <div class="account-list">
-            {% for a in accounts %}
-            <div class="account-row">
-                <div><strong>{{ a.name }}</strong><span>{{ a.get_account_type_display }}</span></div>
-                <b>TZS {{ a.current_balance|money }}</b>
-            </div>
-            {% empty %}<div class="empty">No money accounts yet.</div>{% endfor %}
-        </div>
-    </section>
-
-    <section class="panel">
-        <div class="panel-head"><div><h2>Period snapshot</h2><p>{{ period_label }}</p></div></div>
-        <div class="snapshot snapshot-three">
-            <div><span>Revenue</span><strong>TZS {{ month_revenue|money }}</strong></div>
-            <div><span>Expenses</span><strong>TZS {{ month_expenses|money }}</strong></div>
-            <div><span>Net profit</span><strong>TZS {{ month_net|money }}</strong></div>
-        </div>
-        <div class="month-project-row"><span>Active projects now</span><strong>{{ active_projects }}</strong></div>
-        <div class="quick-links">
-            <a href="{% url 'projects' %}">View projects →</a>
-            <a href="{% url 'debts' %}">Review debts →</a>
-            <a href="{% url 'day_close' %}">Close the day →</a>
-        </div>
-    </section>
-</div>
-
-<section class="panel">
-    <div class="panel-head">
-        <div><h2>Recent transactions</h2><p>Latest transactions inside {{ period_label }}.</p></div>
-        <a href="{% url 'transaction_list' %}" class="text-link">View all</a>
+</details>
+{% endif %}
+{% if product_sales_today %}
+<details class="wl-dashboard-disclosure">
+  <summary><span><strong>Product sales and internal office usage</strong><small>Customer sales, internal selling value and buying cost</small></span></summary>
+{% comment %}WORLDLINK_OFFICE_INTERNAL_SALES_V2_20261015{% endcomment %}
+{% if product_sales_today %}
+<section class="wl-office-sale-section" aria-label="Office and customer product sales summary">
+  <div class="wl-stock-section-heading">
+    <div><span class="eyebrow">Products / today</span>
+      <h2>Products sold · customers &amp; office</h2>
+      <p>Customer product sales plus materials issued internally at saved selling prices.</p>
     </div>
-    <div class="table-wrap">
-        <table>
-            <thead><tr><th>Transaction</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>By</th></tr></thead>
-            <tbody>
-            {% for t in recent %}
-            <tr>
-                <td><a class="cell-link" href="{% url 'transaction_detail' t.pk %}">{{ t.number }}</a><small>{{ t.created_at|date:'d M, H:i' }}</small></td>
-                <td>{{ t.customer|default:'Walk-in' }}</td>
-                <td>{{ t.get_kind_display }}</td>
-                <td class="num">TZS {{ t.total|money }}</td>
-                <td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td>
-                <td>{{ t.created_by.display_name }}</td>
-            </tr>
-            {% empty %}<tr><td colspan="6" class="empty">No transactions in this period.</td></tr>{% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <a class="btn btn-secondary" href="{% url 'transaction_list' %}?range=today">Today's transactions</a>
+  </div>
+  <div class="kpi-grid wl-stock-kpis">
+    <article class="kpi"><div class="kpi-top"><span>Product units sold / used</span><span class="wl-stock-kpi-symbol">01</span></div>
+      <strong>{{ product_sales_today.units|floatformat:-2 }}</strong>
+      <small>{{ product_sales_today.external_units|floatformat:-2 }} customer · {{ product_sales_today.internal_units|floatformat:-2 }} office</small></article>
+    <article class="kpi"><div class="kpi-top"><span>External product sales</span><span class="wl-stock-kpi-symbol">02</span></div>
+      <strong>TZS {{ product_sales_today.external_revenue|money }}</strong><small>Products billed to customers, less allocated discounts</small></article>
+    <article class="kpi"><div class="kpi-top"><span>Internal office sales</span><span class="wl-stock-kpi-symbol">03</span></div>
+      <strong>TZS {{ product_sales_today.internal_value|money }}</strong><small>Office materials valued at product selling prices</small></article>
+    <article class="kpi"><div class="kpi-top"><span>Total product selling value</span><span class="wl-stock-kpi-symbol">04</span></div>
+      <strong>TZS {{ product_sales_today.combined_selling_value|money }}</strong><small>Customer sales + internal office transfers (not total business revenue)</small></article>
+    <article class="kpi"><div class="kpi-top"><span>Product buying cost</span><span class="wl-stock-kpi-symbol">05</span></div>
+      <strong>TZS {{ product_sales_today.combined_cost|money }}</strong><small>Combined stock cost of both types</small></article>
+    <article class="kpi"><div class="kpi-top"><span>Product margin equivalent</span><span class="wl-stock-kpi-symbol">06</span></div>
+      <strong>TZS {{ product_sales_today.combined_margin|money }}</strong><small>Customer gross profit + internal allocated markup</small></article>
+    <article class="kpi"><div class="kpi-top"><span>External product gross profit</span><span class="wl-stock-kpi-symbol">07</span></div>
+      <strong>TZS {{ product_sales_today.external_profit|money }}</strong><small>Actual customer product sales − product cost</small></article>
+    <article class="kpi"><div class="kpi-top"><span>Office material markup</span><span class="wl-stock-kpi-symbol">08</span></div>
+      <strong>TZS {{ product_sales_today.internal_markup|money }}</strong><small>Internal valuation only; not new cash profit</small></article>
+  </div>
+  {% if filter_start != product_sales_today.date or filter_end != product_sales_today.date %}
+    <section class="panel"><div class="panel-head"><div><h2>Product summary · selected period</h2><p>{{ period_label }} (dashboard date filter)</p></div></div>
+    <div class="snapshot snapshot-three">
+      <div><span>External sales</span><strong>TZS {{ product_sales_period.external_revenue|money }}</strong></div>
+      <div><span>Internal office selling value</span><strong>TZS {{ product_sales_period.internal_value|money }}</strong></div>
+      <div><span>Combined selling value</span><strong>TZS {{ product_sales_period.combined_selling_value|money }}</strong></div>
+    </div></section>
+  {% endif %}
+  <p class="wl-stock-note wl-internal-note">Internal office issues are treated like sales to your own office for stock movement and product selling-value tracking. They do <strong>not</strong> create another cash payment, increase the customer's invoice, or create additional recognized company revenue. Actual service gross profit still uses material buying costs. {% if product_sales_today.legacy_units > 0 %}Older materials were stored without a selling-price snapshot, so their internal value uses today's saved product selling price.{% endif %}</p>
 </section>
-
+{% endif %}
+</details>
+{% endif %}
 {{ trend_chart|json_script:"dashboard-trend-data" }}
 {{ kind_chart|json_script:"dashboard-kind-data" }}
+</div>
 {% endblock %}

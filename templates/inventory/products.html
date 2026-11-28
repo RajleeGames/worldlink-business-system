@@ -6,6 +6,7 @@
 {% block page_name %}Products & Stock{% endblock %}
 
 {% block content %}
+<div class="wl-inventory-workspace">
 
 <div class="page-head">
     <div>
@@ -202,12 +203,13 @@
         </div>
     </div>
 
-    <div class="table-wrap wl-stock-table-wrap">
+    <p class="wl-stock-scroll-hint">Scroll the table horizontally to see all stock values and actions.</p>
+    <div class="table-wrap wl-stock-table-wrap" tabindex="0" role="region" aria-label="Product inventory table">
         <table class="wl-stock-table">
             <thead>
                 <tr>
                     <th>Product</th>
-                    <th>SKU</th>
+                    
                     <th>Availability</th>
                     <th class="num">Quantity</th>
                     <th class="num">Buying Price</th>
@@ -227,13 +229,10 @@
                             {{ x.name }}
                         </a>
                         <small>{{ x.category|default:'Uncategorized' }}</small>
+                        <span class="wl-stock-sku">SKU: {{ x.sku|default:'—' }}</span>
                         {% if not x.is_active %}
                         <small>Inactive product</small>
                         {% endif %}
-                    </td>
-
-                    <td>
-                        <span class="wl-stock-sku">{{ x.sku }}</span>
                     </td>
 
                     <td>
@@ -281,7 +280,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="10" class="empty">
+                    <td colspan="9" class="empty">
                         No products match the selected filters.
                     </td>
                 </tr>
@@ -358,4 +357,5 @@
 </section>
 {% endif %}
 
+</div>
 {% endblock %}

@@ -1828,3 +1828,45 @@
     sync();
   });
 })();
+
+/* WORLDLINK BUSINESS ENTERPRISE UI V1 — BEGIN */
+(() => {
+  const nav = document.querySelector('.wl-sidebar .wl-nav');
+  if (!nav) return;
+  const key = 'wl-enterprise-nav-scroll-v1';
+  const remember = () => { try { sessionStorage.setItem(key, String(nav.scrollTop)); } catch (_) {} };
+  const restore = () => {
+    try { nav.scrollTop = Number(sessionStorage.getItem(key) || 0); } catch (_) {}
+    const active = nav.querySelector('.wl-nav-subitem.active, .wl-nav-direct.active');
+    if (active && active.getClientRects().length && !document.body.classList.contains('sidebar-collapsed')) {
+      const r = active.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (r.top < n.top || r.bottom > n.bottom) nav.scrollTop += r.top - n.top - 12;
+    }
+  };
+  nav.addEventListener('scroll', remember, {passive:true});
+  nav.addEventListener('click', e => { if (e.target.closest('a')) remember(); });
+  window.addEventListener('pagehide', remember);
+  requestAnimationFrame(() => requestAnimationFrame(restore));
+  const toggle = document.querySelector('[data-sidebar-toggle]');
+  const close = document.querySelector('[data-enterprise-sidebar-close]');
+  const sidebar = document.querySelector('[data-sidebar]');
+  const sync = () => {
+    const mobile = window.innerWidth <= 900;
+    const open = sidebar.classList.contains('open');
+    sidebar.inert = mobile && !open;
+    nav.querySelectorAll('[data-nav-group]').forEach(group => {
+      const submenu = group.querySelector('.wl-nav-submenu');
+      if (submenu) submenu.inert = !group.classList.contains('open') || (!mobile && document.body.classList.contains('sidebar-collapsed'));
+    });
+  };
+  const observer = new MutationObserver(sync);
+  observer.observe(sidebar,{attributes:true,attributeFilter:['class'],subtree:true});
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',sync,{passive:true});
+  close?.addEventListener('click', () => { if (sidebar.classList.contains('open')) { toggle?.click(); toggle?.focus(); } });
+  document.addEventListener('keydown', e => {
+    if(e.key==='Escape' && window.innerWidth<=900 && sidebar.classList.contains('open')) { toggle?.click(); toggle?.focus(); }
+  });
+  sync();
+})();
+/* WORLDLINK BUSINESS ENTERPRISE UI V1 — END */

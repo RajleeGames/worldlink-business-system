@@ -24,7 +24,7 @@
 {% endif %}
 
 <form method="post"
-      class="tx-form"
+      class="tx-form wl-enterprise-transaction"
       data-transaction-form
       data-currency="{{ company.currency|default:'TZS' }}"
       data-is-admin="{% if request.user.is_company_admin %}1{% else %}0{% endif %}">
@@ -77,8 +77,8 @@
           <div>
             <span class="tx-section-index">02</span>
             <div>
-              <h2>Products, services &amp; internal office sales</h2>
-              <p>Add as many items as this transaction needs.</p>
+              <h2>Add items to transaction</h2>
+              <p>Select a stock product, saved service, office material or custom item. Add quantity and price.</p>
             </div>
           </div>
           <span class="tx-line-count" data-line-count>0 items</span>
@@ -96,7 +96,7 @@
             </button>
             <button type="button" class="tx-line-type" data-line-type="material" title="Deduct office stock, without charging the customer again">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4.5 7.8 12 12l7.5-4.2M12 12v9M8 15l2.5 2.5L16 12"/></svg>
-              Office Sale / Materials Used
+              Office materials
             </button>
             <button type="button" class="tx-line-type" data-line-type="custom">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
